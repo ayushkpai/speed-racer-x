@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SPEED RACER X — Neon Highway Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="shell">
+  <canvas id="game" aria-label="Speed Racer X game canvas"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud" class="hidden" aria-live="off">
+    <div class="hud-top">
+      <div class="hud-block">
+        <div class="label">SCORE</div>
+        <div id="score" class="value">0</div>
+        <div id="best" class="sub">BEST 0</div>
+      </div>
+
+      <div class="hud-center">
+        <div id="timer" class="timer">60</div>
+        <div class="timerbar"><i id="timerFill"></i></div>
+      </div>
+
+      <div class="hud-block right">
+        <div class="hud-actions">
+          <button id="muteBtn" class="hud-btn" aria-label="Toggle sound" title="Toggle sound">
+            <svg class="ico ico-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <svg class="ico ico-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <button id="pauseBtn" class="hud-btn" aria-label="Pause game" title="Pause (P)">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div class="lives-row">
+          <span class="mini-label">LIVES</span>
+          <div id="lives" class="lives"></div>
+        </div>
+        <div class="nitro-row">
+          <span class="mini-label">NITRO</span>
+          <div id="nitroPips" class="nitro-pips"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="combo" class="combo">
+      <span class="combo-label">COMBO</span>
+      <span id="comboMult" class="combo-mult">×2</span>
+      <div class="combo-bar"><i id="comboFill"></i></div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="speedo">
+        <span class="mini-label">SPEED</span>
+        <span id="speedVal" class="speedo-value">180<i>KM/H</i></span>
+      </div>
+      <div class="dist">
+        <span class="mini-label">DISTANCE</span>
+        <span id="distVal" class="dist-value">0<i>M</i></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TOUCH CONTROLS ===================== -->
+  <div id="touch" class="hidden" aria-hidden="true">
+    <button id="btnLeft" class="touch-btn steer" aria-label="Steer left">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="btnRight" class="touch-btn steer" aria-label="Steer right">
+      <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="btnNitro" class="touch-btn nitro" aria-label="Activate nitro">
+      <span class="nitro-flash">NITRO</span>
+      <span class="nitro-count" id="touchNitroCount">0</span>
+    </button>
+  </div>
+
+  <!-- ===================== MENU ===================== -->
+  <section id="menu" class="screen menu-screen">
+    <div class="menu-inner">
+      <div class="eyebrow">NEON HIGHWAY // SECTOR 07</div>
+      <h1 class="logo" aria-label="Speed Racer X">
+        <span class="l1">SPEED</span>
+        <span class="l2">RACER</span>
+        <span class="l3">X</span>
+      </h1>
+      <p class="tagline">Outrun the traffic. Bank the combo. Chase the record.</p>
+
+      <div class="garage">
+        <div class="garage-head"><span>SELECT YOUR MACHINE</span><i></i></div>
+        <div id="carPicker" class="car-picker"></div>
+      </div>
+
+      <div class="quick-facts">
+        <div class="fact"><b>60</b><span>SECONDS</span></div>
+        <div class="fact"><b>3</b><span>LIVES</span></div>
+        <div class="fact"><b>×5</b><span>MAX COMBO</span></div>
+        <div class="fact"><b id="menuBest">0</b><span>BEST SCORE</span></div>
+      </div>
+
+      <button id="startBtn" class="btn primary big">START RACE</button>
+
+      <div class="controls-hint">
+        <span><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> STEER</span>
+        <span><kbd>SPACE</kbd> NITRO</span>
+        <span><kbd>P</kbd> PAUSE</span>
+        <span class="touch-only">DRAG TO STEER</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== GAME OVER ===================== -->
+  <section id="gameover" class="screen hidden">
+    <div class="panel result-panel">
+      <div id="overEyebrow" class="eyebrow">RACE COMPLETE</div>
+      <h2 id="overTitle" class="panel-title">RUN ENDED</h2>
+
+      <div class="final-score-wrap">
+        <div id="finalScore" class="final-score">0</div>
+        <div class="final-label">FINAL SCORE</div>
+        <div id="newBest" class="new-best hidden">NEW RECORD</div>
+      </div>
+
+      <div class="result-grid">
+        <div class="result-stat"><span>DISTANCE</span><b id="statDistance">0 m</b></div>
+        <div class="result-stat"><span>COINS</span><b id="statCoins">0</b></div>
+        <div class="result-stat"><span>NEAR MISSES</span><b id="statNear">0</b></div>
+        <div class="result-stat"><span>TOP SPEED</span><b id="statSpeed">0</b></div>
+      </div>
+
+      <div class="best-line">PERSONAL BEST <b id="overBest">0</b></div>
+
+      <div class="panel-actions">
+        <button id="replayBtn" class="btn primary">RACE AGAIN</button>
+        <button id="menuBtn" class="btn ghost">GARAGE</button>
+      </div>
+      <div class="hint-small">Press <kbd>ENTER</kbd> to race again</div>
+    </div>
+  </section>
+
+  <!-- ===================== PAUSED ===================== -->
+  <section id="paused" class="screen hidden">
+    <div class="panel pause-panel">
+      <div class="eyebrow">SYSTEM HOLD</div>
+      <h2 class="panel-title">PAUSED</h2>
+      <div class="panel-actions column">
+        <button id="resumeBtn" class="btn primary">RESUME</button>
+        <button id="restartBtn" class="btn ghost">RESTART RACE</button>
+        <button id="quitBtn" class="btn ghost">QUIT TO GARAGE</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="flash" aria-hidden="true"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
